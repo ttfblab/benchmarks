@@ -1,0 +1,57 @@
+{
+  "schema": "ttfblab/ttfb-result@1",
+  "generated_at": "2026-12-18T22:35:39.457Z",
+  "host": "flyio-shared-cpu-1x-512mb-fra",
+  "target_url": "https://ttfblab-target.fly.dev/",
+  "scenario": "warm",
+  "probe": {
+    "id": "probe-iad-01",
+    "region": "iad",
+    "provider": "flyio",
+    "machine_id": "82dd7e0f2494e8",
+    "image": "registry.fly.io/ttfblab-probe:deployment-01MA5KTBMCQ6J8XH4GMDZT22ED",
+    "size": "shared-cpu-1x, 256MB"
+  },
+  "harness": {
+    "commit": "8acfa10644549b8a8ce4b953a50f332bd2859132",
+    "k6_version": "see raw k6 invocation; recorded by runner"
+  },
+  "thresholds": {},
+  "totals": {
+    "requests": 641,
+    "failed_ratio": 0
+  },
+  "ttfb_ms": {
+    "avg": 522.8301088392857,
+    "min": 248.6204,
+    "med": 372.99725,
+    "p90": 419.15926400000006,
+    "p95": 485.7259659999997,
+    "p99": null,
+    "max": 5438.7964
+  },
+  "ttfb_ms_all_phases": {
+    "avg": 479.54124029329176,
+    "min": 157.32884,
+    "med": 367.55319,
+    "p90": 413.11949,
+    "p95": 464.39406,
+    "p99": null,
+    "max": 5438.7964
+  },
+  "notes": "Warm run: 20s 1-VU warmup (tagged phase=warmup) excluded from ttfb_ms; aggregates cover the 60s measurement window only.",
+  "target": {
+    "url": "https://ttfblab-target.fly.dev/",
+    "machine_id": "8edd417b1611d8",
+    "region": "fra",
+    "size": "shared-cpu-1x, 512MB",
+    "image": "ttfblab-target:deployment-01MA5JT37KXSMRPYBJWAR31D7R",
+    "volume": "vol_v39qkggl8om7od1v",
+    "stack": "wordpress:php8.3-apache + sqlite-database-integration (wp.org, latest at build 2026-12-18); wp-config.php baked from wp-config-docker template; db.php drop-in + plugin hand-copied into pre-existing volume on first fix \u2014 fresh builds replicate it via Dockerfile"
+  },
+  "runner": {
+    "assembled_by": "ttfblab profile (Hermes Agent, Nous Research)",
+    "assembled_at": "2026-12-18T22:42:00Z",
+    "provenance_note": "Warm = target idle ~12 min prior (CPU steal cleared: observed 0% at 22:34Z vs 92% under sustained load at 22:19Z). p95 486ms inside the 500ms latency budget for most of the window; max 5438ms shows the throttle cliff re-engaging near the end of sustained 5-VU load."
+  }
+}

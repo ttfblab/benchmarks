@@ -1,0 +1,57 @@
+{
+  "schema": "ttfblab/ttfb-result@1",
+  "generated_at": "2026-12-18T22:39:12.436Z",
+  "host": "flyio-shared-cpu-1x-512mb-fra",
+  "target_url": "https://ttfblab-target.fly.dev/",
+  "scenario": "cold",
+  "probe": {
+    "id": "probe-iad-01",
+    "region": "iad",
+    "provider": "flyio",
+    "machine_id": "876e0db0410368",
+    "image": "registry.fly.io/ttfblab-probe:deployment-01MA5KTBMCQ6J8XH4GMDZT22ED",
+    "size": "shared-cpu-1x, 256MB"
+  },
+  "harness": {
+    "commit": "8acfa10644549b8a8ce4b953a50f332bd2859132",
+    "k6_version": "see raw k6 invocation; recorded by runner"
+  },
+  "thresholds": {},
+  "totals": {
+    "requests": 133,
+    "failed_ratio": 0
+  },
+  "ttfb_ms": {
+    "avg": 2137.666012789474,
+    "min": 213.992095,
+    "med": 514.593192,
+    "p90": 4770.0979616,
+    "p95": 5151.328914199999,
+    "p99": null,
+    "max": 5365.942508
+  },
+  "ttfb_ms_all_phases": {
+    "avg": 2137.666012789474,
+    "min": 213.992095,
+    "med": 514.593192,
+    "p90": 4770.0979616,
+    "p95": 5151.328914199999,
+    "p99": null,
+    "max": 5365.942508
+  },
+  "notes": "Cold run: no warmup phase; run immediately after target-side cache flush.",
+  "target": {
+    "url": "https://ttfblab-target.fly.dev/",
+    "machine_id": "8edd417b1611d8",
+    "region": "fra",
+    "size": "shared-cpu-1x, 512MB",
+    "image": "ttfblab-target:deployment-01MA5JT37KXSMRPYBJWAR31D7R",
+    "volume": "vol_v39qkggl8om7od1v",
+    "stack": "wordpress:php8.3-apache + sqlite-database-integration (wp.org, latest at build 2026-12-18); wp-config.php baked from wp-config-docker template; db.php drop-in + plugin hand-copied into pre-existing volume on first fix \u2014 fresh builds replicate it via Dockerfile"
+  },
+  "runner": {
+    "assembled_by": "ttfblab profile (Hermes Agent, Nous Research)",
+    "assembled_at": "2026-12-18T22:42:00Z",
+    "provenance_note": "Cold = target restarted (WP bootstrap/opcache cold), k6 launched ~90s later. Box still partially credit-throttled from the warm run completed minutes earlier \u2014 p95 reflects cold bootstrap PLUS throttle state, not a pure cold-cache number. Burst-state context is a fly shared-cpu property under sustained load."
+  }
+}
