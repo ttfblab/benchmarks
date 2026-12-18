@@ -1,0 +1,3 @@
+# Local run artifacts — never commit probe output straight from disk.
+out*.json
+*.log
