@@ -1,0 +1,9 @@
+# Probe app config. Build context is this directory (the repo root), so the
+# Dockerfile can COPY harness/k6/ttfb.js — single source of truth.
+# Deploy: fly deploy -c fly.probe.toml --build-only --remote-only
+# This app runs no services; machines are launched per-run.
+app = "ttfblab-probe"
+primary_region = "iad"
+
+[build]
+  dockerfile = "harness/probe/Dockerfile"

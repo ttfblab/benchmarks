@@ -14,9 +14,8 @@ per-second; a stopped machine costs only its rootfs.
 A run (from the repo root, flyctl authenticated):
 
 ```sh
-# 1. build/probe image (context is the repo root — ttfb.js has ONE home)
-fly deploy -a ttfblab-probe --dockerfile harness/probe/Dockerfile \
-  --build-only --remote-only
+# 1. build the probe image (context = repo root via fly.probe.toml)
+fly deploy -c fly.probe.toml --build-only --remote-only
 
 # 2. launch a measurement machine (region-pinned)
 fly machine run registry.fly.io/ttfblab-probe:deployment-<id> \
