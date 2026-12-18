@@ -7,6 +7,8 @@ Every number on ttfblab.com is derived from data committed here.
 
 - `harness/` — the measurement code (k6 scripts, runners). Commodity tooling;
   the moat is the history, not the code.
+- `schemas/` — versioned JSON Schemas for results files. A file's `schema`
+  field names the schema it validates against, forever.
 - `methodology/` — versioned, human-authored methodology documents. Machines
   do not write these; edits land by human PR.
 - `results/<YYYY-MM-DD>/` — append-only JSON results committed by CI or the
