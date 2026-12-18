@@ -1,0 +1,22 @@
+# fly.toml for the WP target machine. Public HTTPS on <app>.fly.dev —
+# this is a real public test site, deliberately small and disposable.
+app = "ttfblab-target"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 80
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+[[mounts]]
+  source = "wp_data"
+  destination = "/var/www/html"
