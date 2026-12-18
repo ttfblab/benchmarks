@@ -39,7 +39,7 @@
     "target_url": { "type": "string", "format": "uri" },
     "scenario": {
       "enum": ["cold", "warm"],
-      "description": "cold = no warmup phase, run immediately after target restart/flush. warm = 20s 1-VU warmup (tagged phase=warmup) excluded from ttfb_ms."
+      "description": "cold = no warmup phase, run immediately after a full target-machine restart. warm = 20s 1-VU warmup (tagged phase=warmup) excluded from ttfb_ms."
     },
     "probe": {
       "type": "object",

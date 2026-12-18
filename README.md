@@ -41,6 +41,7 @@ k6 run \
   harness/k6/ttfb.js
 ```
 
-`SCENARIO=cold` skips the warmup phase (run immediately after flushing any
-target-side caches). Raw output is the handler's JSON; canonical results
-files are assembled from it under `results/<date>/`.
+`SCENARIO=cold` skips the warmup phase (run immediately after a full restart
+of the target machine — see harness/README.md for the exact sequence and what
+a restart does and does not clear). Raw output is the handler's JSON;
+canonical results files are assembled from it under `results/<date>/`.

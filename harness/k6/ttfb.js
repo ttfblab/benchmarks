@@ -135,7 +135,7 @@ export function handleSummary(data) {
     },
     notes:
       SCENARIO === 'cold'
-        ? 'Cold run: no warmup phase; run immediately after target-side cache flush.'
+        ? 'Cold run: no warmup phase; run immediately after a full target-machine restart (clears OS page cache, OPcache, and any on-box object cache; does not touch off-box caches).'
         : 'Warm run: 20s 1-VU warmup (tagged phase=warmup) excluded from ttfb_ms; aggregates cover the 60s measurement window only.',
   };
 
