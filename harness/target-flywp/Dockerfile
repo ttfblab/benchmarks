@@ -9,6 +9,8 @@
 FROM wordpress:php8.3-apache
 
 RUN set -eux; \
+    apt-get update && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/*; \
     cd /tmp; \
     curl -fsSL -o sqlite-integration.zip \
       https://downloads.wordpress.org/plugin/sqlite-database-integration.zip; \
@@ -16,7 +18,11 @@ RUN set -eux; \
     unzip -q sqlite-integration.zip -d /usr/src/wordpress/wp-content/plugins/; \
     cp /usr/src/wordpress/wp-content/plugins/sqlite-database-integration/db.copy \
        /usr/src/wordpress/wp-content/db.php; \
-    rm sqlite-integration.zip
+    rm sqlite-integration.zip; \
+    # The SQLite drop-in makes setup-config.php fatal, so wp-config.php must
+    # exist out-of-band: use the image's docker template (env-overridable
+    # salts; defaults are fine for a disposable test target).
+    cp /usr/src/wordpress/wp-config-docker.php /usr/src/wordpress/wp-config.php
 
 # /var/www/html is volume-mounted per target machine; the official entrypoint
 # seeds it on first boot and our db.php + plugin travel with the copy.
