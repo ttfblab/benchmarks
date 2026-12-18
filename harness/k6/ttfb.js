@@ -120,7 +120,11 @@ export function handleSummary(data) {
       requests: reqs && reqs.values ? reqs.values.count : null,
       failed_ratio: failed && failed.values ? failed.values.rate : null,
     },
-    ttfb_ms: {
+    // Populated below: measured-phase values are the canonical numbers for
+    // warm runs; the overall metric (which mixes in warmup requests) is kept
+    // alongside for audit.
+    ttfb_ms: null,
+    ttfb_ms_all_phases: {
       avg: sub.avg ?? null,
       min: sub.min ?? null,
       med: sub.med ?? null,
@@ -132,16 +136,22 @@ export function handleSummary(data) {
     notes:
       SCENARIO === 'cold'
         ? 'Cold run: no warmup phase; run immediately after target-side cache flush.'
-        : 'Warm run: 20s 1-VU warmup (tagged phase=warmup) excluded via submetric; aggregates cover the 60s measurement window only.',
+        : 'Warm run: 20s 1-VU warmup (tagged phase=warmup) excluded from ttfb_ms; aggregates cover the 60s measurement window only.',
   };
 
-  // Submetric values for the measurement phase only. k6 exposes tagged
-  // submetrics as separate metric entries; grab them when present so the
-  // numbers above are verified against the phase=measure subset.
   const measureKey = 'http_req_waiting{phase:measure}';
-  if (data.metrics[measureKey] && data.metrics[measureKey].values) {
-    result.ttfb_ms_measured_phase = data.metrics[measureKey].values;
-  }
+  const msr = data.metrics[measureKey] && data.metrics[measureKey].values;
+  result.ttfb_ms = msr
+    ? {
+        avg: msr.avg ?? null,
+        min: msr.min ?? null,
+        med: msr.med ?? null,
+        p90: msr['p(90)'] ?? null,
+        p95: msr['p(95)'] ?? null,
+        p99: msr['p(99)'] ?? null,
+        max: msr.max ?? null,
+      }
+    : result.ttfb_ms_all_phases; // cold runs have no warmup; overall is measured
 
   const out = {};
   if (__ENV.RESULTS_JSON) {
