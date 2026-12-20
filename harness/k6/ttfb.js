@@ -78,9 +78,9 @@ function hit(phase) {
   });
   if (phase === 'measure') {
     if (ok) {
-      measuredTTFB.add(res.timings.waiting);
+        measuredTTFB.add(res.timings.waiting, { phase: 'measure' });
     } else {
-      measuredFailures.add(1);
+        measuredFailures.add(1, { phase: 'measure' });
     }
   }
   return res;
