@@ -1,0 +1,141 @@
+{
+  "$id": "https://raw.githubusercontent.com/ttfblab/benchmarks/main/schemas/ttfb-result/v2.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ttfblab/ttfb-result@2",
+  "description": "One TTFB probe measurement of one host, from one probe, in one scenario. Emitted by harness/k6/ttfb.js and assembled with provenance by the runner. Results files are append-only under results/<YYYY-MM-DD>/ and must validate against the schema version named in their `schema` field. v2 changes from v1: probe.image and target.image must be content-addressed references (immutable @sha256: digests) — deployment tags are mutable pointers, not reproducibility claims, and are rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "generated_at",
+    "host",
+    "target_url",
+    "scenario",
+    "probe",
+    "target",
+    "harness",
+    "totals",
+    "ttfb_ms",
+    "ttfb_ms_all_phases",
+    "thresholds",
+    "notes",
+    "runner"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ttfblab/ttfb-result@2",
+      "description": "Version tag. Bump only with a new schema file; old files keep validating against their named version forever."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC instant k6 finished the run (emitted by the script)."
+    },
+    "host": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human label of the host under benchmark, e.g. flyio-shared-cpu-1x-512mb-fra. Free-form but stable across runs — comparability depends on it."
+    },
+    "target_url": { "type": "string", "format": "uri" },
+    "scenario": {
+      "enum": ["cold", "warm"],
+      "description": "cold = no warmup phase, run immediately after a full target-machine restart. warm = 20s 1-VU warmup (tagged phase=warmup) excluded from ttfb_ms."
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "region", "provider", "machine_id", "image", "size"],
+      "properties": {
+        "id": { "type": "string", "description": "Logical probe name, stable across reincarnations (probe-iad-01)." },
+        "region": { "type": "string", "description": "Provider region code (iad). Latency is geography-dependent; this field is a claim." },
+        "provider": { "type": "string", "description": "flyio | digitalocean | vultr | ..." },
+        "machine_id": { "type": "string", "description": "Concrete machine that ran, so runs are auditable against provider state." },
+        "image": {
+          "type": "string",
+          "pattern": "^[^@\\s]+@sha256:[0-9a-f]{64}$",
+          "description": "Probe image reference, content-addressed: registry/path@sha256:<64 hex>. The digest is what ran, not a mutable tag pointing at it. Capture from the provider at deploy/run time."
+        },
+        "size": { "type": "string", "description": "Machine SKU (shared-cpu-1x, 256MB)." }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "machine_id", "region", "size", "image", "volume", "stack"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "machine_id": { "type": "string" },
+        "region": { "type": "string" },
+        "size": { "type": "string" },
+        "image": {
+          "type": "string",
+          "pattern": "^[^@\\s]+@sha256:[0-9a-f]{64}$",
+          "description": "Target image reference, content-addressed: registry/path@sha256:<64 hex>. Deployment labels (…:deployment-…) are rejected — they identify a deployment event, not the bytes that ran."
+        },
+        "volume": { "type": ["string", "null"], "description": "Persistent volume id, null for stateless targets." },
+        "stack": { "type": "string", "description": "Exact software stack claim (base image + integration + any out-of-band mutations). Honesty lives here: if state diverged from the image, say so. Pinned upstream references (base image digest, plugin version + sha256) live in harness/target-flywp/Dockerfile and are cited here." }
+      }
+    },
+    "harness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "k6_version"],
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "Full SHA of the harness code that produced this file. Both ends of the provenance chain fetchable."
+        },
+        "k6_version": { "type": "string" }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "description": "k6 threshold outcomes as emitted by the run. May be empty when the summary API omits them; the budget rule (p95 TTFB < 500ms) is restated in methodology, not inferred from this field."
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requests", "failed_ratio"],
+      "properties": {
+        "requests": { "type": ["integer", "null"], "minimum": 0 },
+        "failed_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      }
+    },
+    "ttfb_ms": {
+      "$ref": "#/$defs/ttfbStats",
+      "description": "Canonical numbers: measured-phase values for warm runs (warmup excluded), overall for cold runs (no warmup exists). All samples carry a phase tag (verified k6 v0.54: every hop of a followed redirect chain inherits it; custom metrics tagged phase=measure by the script)."
+    },
+    "ttfb_ms_all_phases": {
+      "$ref": "#/$defs/ttfbStats",
+      "description": "Audit field: all requests regardless of phase tag. Divergence from ttfb_ms on warm runs is expected and is the proof the exclusion happened."
+    },
+    "notes": { "type": "string" },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assembled_by", "assembled_at", "provenance_note"],
+      "properties": {
+        "assembled_by": { "type": "string", "description": "Who assembled the canonical file. Machine assembly says so." },
+        "assembled_at": { "type": "string", "format": "date-time" },
+        "provenance_note": { "type": "string", "description": "Run-context caveats a reader must not have to guess (throttle state, restarts, timing relationships to other runs)." }
+      }
+    }
+  },
+  "$defs": {
+    "ttfbStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["avg", "min", "med", "p90", "p95", "p99", "max"],
+      "properties": {
+        "avg": { "type": ["number", "null"] },
+        "min": { "type": ["number", "null"] },
+        "med": { "type": ["number", "null"] },
+        "p90": { "type": ["number", "null"] },
+        "p95": { "type": ["number", "null"] },
+        "p99": { "type": ["number", "null"], "description": "k6 omits p(99) in some summary paths; null is legitimate, do not fake it." },
+        "max": { "type": ["number", "null"] }
+      }
+    }
+  }
+}
