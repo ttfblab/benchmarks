@@ -1,0 +1,21 @@
+# TTFBLab commit signature verification — allowed signers
+#
+# Verify any commit locally without trusting GitHub:
+#   git verify-commit -v <sha>   (needs gpg.ssh.allowedSignersFile pointed here)
+#
+# Authorship classes (see methodology): every commit is authored as
+# Thomas Patrick Levy <thomasplevy@gmail.com>; the SIGNING KEY identifies
+# the authorship class, not the email.
+#
+# Class: machine (agent key) — harness, results, and site-build commits
+#   ED25519, fingerprint SHA256:/kVxxDQZcewNHwy3kJq52pyakulZ8M/JK3O9hUjpepQ
+#   Signing-only key; never used for authentication. Public key also
+#   registered on the GitHub account, so these commits show "Verified".
+thomasplevy@gmail.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILXT4QF4sfExYPa0vZ75qieMYWGr7NWkEs6bKhKUxrBM
+#
+# Class: human — methodology documents, editorial, decision commits
+#   Thomas's laptop key. PENDING: entry added when the key is exported in
+#   SSH format (gpg --export-ssh-key <keyid>) and the laptop signs via
+#   gpg.format=ssh, so ONE verification path covers every commit. If the
+#   laptop keeps signing OpenPGP-format instead, its verification story is
+#   standard PGP keyring trust, documented separately in the methodology.
